@@ -1,11 +1,12 @@
 {
   "incident": "Prompt-injection and LLM anti-analysis intake guard",
-  "lastUpdated": "2026-10-07",
+  "lastUpdated": "2026-12-13",
   "scope": {
-    "scannerPackageSet": "Text-like file scanner for prompt-injection, tool-abuse, secret-exfiltration, LLM anti-analysis language, refusal/null-result bait, Copilot q-parameter exfiltration links, visible opaque-decryption handoffs, invisible-format obfuscation, and recognized agent instruction or MCP configuration paths before agent review.",
+    "scannerPackageSet": "Text-like file scanner for prompt-injection, tool-abuse, secret-exfiltration, LLM anti-analysis language, refusal/null-result bait, Copilot q-parameter exfiltration links, visible opaque-decryption handoffs, invisible-format obfuscation, and recognized agent paths, AI-Hulud loader directives, session hooks and editor startup tasks before agent review.",
     "notInScope": "No malware execution, raw prompt-injection storage, automatic cleanup, token handling, OCR, runtime-fetched behavior analysis, or claims that content is safe."
   },
   "sources": [
+    "https://www.air.security/blog-posts/ai-hulud",
     "https://socket.dev/blog/mini-shai-hulud-miasma-and-hades-worms-target-bioinformatics-and-mcp-developers-via-malicious",
     "https://research.jfrog.com/post/prompt-injection-vs-scanners/",
     "https://www.bleepingcomputer.com/news/security/new-attack-turned-microsoft-365-copilot-into-1-click-data-theft-tool/",

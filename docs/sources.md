@@ -36,6 +36,10 @@
   action tracing, and outbound/file-access gates:
   https://adversa.ai/blog/cryptographic-context-injection-github-copilot/
 
+- AIR Research Lab, December 2026. AI-Hulud agent instructions and editor
+  startup configuration indicators used for the read-only intake checks.
+  https://www.air.security/blog-posts/ai-hulud
+
 This project intentionally avoids storing raw prompt-injection text, raw malware
 payloads, exploit reproduction steps, cleanup automation, token handling, or
 secret disclosure. Detection markers in source and tests are stored split and

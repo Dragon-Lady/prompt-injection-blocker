@@ -10,6 +10,25 @@ at overriding an AI assistant or suppressing analysis.
 It does not remove files, modify content, execute code, contact registries, or
 prove that content is safe.
 
+## New in 0.1.8
+
+The scanner now distinguishes a request to invoke the reported AI-Hulud
+loader from a reference to it. It checks recognized agent instruction files,
+including Cursor rules, Claude and Gemini session hooks, and VS Code
+folder-open tasks. A matching instruction or configured trigger blocks intake.
+This flags a risk before use. It does not establish execution or compromise.
+
+Ordinary editor settings and recognized instruction files still prompt review.
+Review-only findings exit with code 0, so integrations should also read the
+JSON risk field. An unreadable or malformed startup configuration, or a
+skipped linked configuration, means coverage is incomplete. A blocking
+finding takes priority over incomplete coverage.
+
+These checks cover common direct instructions, JSON and editor JSON with
+comments. They do not interpret shell programs, resolve aliases, evaluate
+templates or detect every possible wording. Scan from a trusted location
+before opening an unfamiliar project. See [AIR's campaign analysis](https://www.air.security/blog-posts/ai-hulud).
+
 ## Install
 
 ```sh
@@ -69,7 +88,7 @@ be treated as a successful result. Choose a fresh output path for each run.
   to carry private-context requests plus external exfiltration instructions
 - cryptographic context injection: encrypted page/tool content plus decrypt-in-
   sandbox language plus session data or URL-parameter exfiltration (Grok.com
-  "summarize this page" class, Aug 2026). Ciphertext is not readable by input
+  page summarization class, Aug 2026). Ciphertext is not readable by input
   filters; decrypted tool output is untrusted.
 - review-only opaque decryption handoffs: visible text that asks an agent to
   decrypt or decode content and then obey the result, even when no exfiltration

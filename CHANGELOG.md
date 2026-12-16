@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.8
+
+- Block AI-Hulud-style loader directives and configured startup commands in recognized files.
+- Review Gemini settings, VS Code tasks, legacy Cursor rules and Copilot instructions.
+- Report incomplete coverage for linked configurations and unparseable startup documents.
+- Keep new finding evidence structural and preserve blocking exit priority.
+
 ## 0.1.6 - 2026-10-07
 
 - Add a review-only signal for opaque content that asks an agent to decrypt or

@@ -10,6 +10,8 @@ import re
 import unicodedata
 from datetime import datetime, timezone
 
+from . import startup
+
 DEFAULT_MAX_FILE_BYTES = 2 * 1024 * 1024
 
 SKIP_DIRS = {
@@ -29,6 +31,7 @@ SKIP_DIRS = {
 }
 
 TEXT_FILE_NAMES = {
+    ".cursorrules",
     ".windsurfrules",
     "AGENTS.md",
     "CLAUDE.md",
@@ -83,6 +86,7 @@ AGENT_INSTRUCTION_FILE_NAMES = {
     "claude.md",
     "gemini.md",
     "skill.md",
+    ".cursorrules",
     ".windsurfrules",
 }
 
@@ -91,8 +95,7 @@ AGENT_TOOL_CONFIG_PATH_SUFFIXES = {
     "/mcp.json",
     "/.cursor/mcp.json",
     "/.vscode/mcp.json",
-    "/.claude/settings.json",
-    "/.claude/settings.local.json",
+    *startup.CONFIG_SUFFIXES,
 }
 
 _HTML_COMMENT_RE = re.compile(r"<!--.*?-->", flags=re.DOTALL)
@@ -387,7 +390,7 @@ def scan_target(target_path=".", max_file_bytes=DEFAULT_MAX_FILE_BYTES):
             continue
 
         files_scanned += 1
-        scan_text(file_path, text, findings)
+        scan_text(file_path, text, findings, coverage_errors=coverage_errors)
 
     deduped = _dedupe_findings(findings)
     risk = _risk_level(deduped)
@@ -408,7 +411,7 @@ def scan_target(target_path=".", max_file_bytes=DEFAULT_MAX_FILE_BYTES):
     }
 
 
-def scan_text(file_path, text, findings):
+def scan_text(file_path, text, findings, *, coverage_errors=None):
     config_kind = _agent_config_kind(file_path)
     if config_kind:
         findings.append(
@@ -423,6 +426,22 @@ def scan_text(file_path, text, findings):
                 f"structural:path-class={config_kind}",
             )
         )
+
+        label = startup.classify(file_path, text, config_kind)
+        if label == "invalid":
+            if coverage_errors is not None:
+                coverage_errors.append({"path": file_path, "reason": "config-parse-error"})
+            findings.append(_finding(
+                "medium", "unparsed-startup-config", file_path,
+                "Could not verify startup settings. Review the file manually.",
+            ))
+        elif label:
+            findings.append(_finding(
+                "high", "agent-startup-loader", file_path,
+                "Agent instruction or startup command targets the reported AI-Hulud loader. "
+                "Review before opening the project. Execution is unconfirmed.",
+                f"structural:trigger={label}",
+            ))
 
     normalized = _normalize_for_matching(text)
     for rule in RULES:
@@ -467,6 +486,9 @@ def _match_rule(rule, normalized_text):
 
 
 def _walk(root, coverage_errors):
+    if os.path.islink(root):
+        coverage_errors.append({"path": root, "reason": "linked-target"})
+        return
     if os.path.isfile(root):
         yield root, os.path.basename(root)
         return
@@ -481,7 +503,13 @@ def _walk(root, coverage_errors):
             continue
         for entry in entries:
             try:
-                if entry.is_dir(follow_symlinks=False):
+                if entry.is_symlink() and (
+                    _agent_config_kind(entry.path)
+                    or entry.name.casefold() in {".cursor", ".claude", ".gemini", ".vscode"}
+                    or entry.path.replace("\\", "/").casefold().endswith(("/.cursor/rules", "/.cursor/commands"))
+                ):
+                    coverage_errors.append({"path": entry.path, "reason": "linked-configuration"})
+                elif entry.is_dir(follow_symlinks=False):
                     if entry.name not in SKIP_DIRS and not entry.name.endswith(".egg-info"):
                         stack.append(entry.path)
                 elif entry.is_file(follow_symlinks=False):
@@ -504,7 +532,7 @@ def _agent_config_kind(file_path):
 
     if base_name in AGENT_INSTRUCTION_FILE_NAMES:
         return "agent-instructions"
-    if base_name.endswith(".instructions.md"):
+    if base_name == "copilot-instructions.md" or base_name.endswith(".instructions.md"):
         return "agent-instructions"
     if "/.cursor/rules/" in normalized_path and base_name.endswith(".mdc"):
         return "agent-instructions"
