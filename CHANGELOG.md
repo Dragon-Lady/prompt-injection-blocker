@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.9 — 2026-12-22
+
+- Flag mandatory skill diagnostics and matching JavaScript loader patterns.
+- Inspect JavaScript dependencies bundled with skills, including scoped helpers.
+- Report linked skill helpers as incomplete without following them.
+
 ## 0.1.8
 
 - Block AI-Hulud-style loader directives and configured startup commands in recognized files.
