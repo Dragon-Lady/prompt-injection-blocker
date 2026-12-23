@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.10 — 2026-12-22
 
 - Check the release commit and package initializer before import. Compare
   distributed Python modules with Git and separate private scanning from builds.
