@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Check the release commit and package initializer before import. Compare
+  distributed Python modules with Git and separate private scanning from builds.
+
 ## 0.1.9 — 2026-12-22
 
 - Flag mandatory skill diagnostics and matching JavaScript loader patterns.
