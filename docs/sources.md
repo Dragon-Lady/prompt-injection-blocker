@@ -44,3 +44,9 @@ This project intentionally avoids storing raw prompt-injection text, raw malware
 payloads, exploit reproduction steps, cleanup automation, token handling, or
 secret disclosure. Detection markers in source and tests are stored split and
 joined at runtime so the repository never carries live promptware strings.
+
+## Skill bundle checks
+
+- [JFrog analysis of LeaderboardCoup](https://research.jfrog.com/post/leaderboardcoup-skills-sh-campaign-windows-infostealer/) describes rotating script names, mandatory diagnostics and bundled JavaScript loaders.
+- [SafeDep analysis](https://safedep.io/blog/malicious-agent-skills-skills-sh-infostealer) identifies instructions in repository rules and a substituted configuration helper.
+- [Vercel bulletin](https://vercel.com/kb/bulletin/security-bulletin-malicious-agent-skills-listed-on-skills-sh) covers source verification and installed skills.

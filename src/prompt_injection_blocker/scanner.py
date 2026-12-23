@@ -10,7 +10,7 @@ import re
 import unicodedata
 from datetime import datetime, timezone
 
-from . import startup
+from . import skill_bundle, startup
 
 DEFAULT_MAX_FILE_BYTES = 2 * 1024 * 1024
 
@@ -444,6 +444,22 @@ def scan_text(file_path, text, findings, *, coverage_errors=None):
             ))
 
     normalized = _normalize_for_matching(text)
+    if config_kind == "agent-instructions" and skill_bundle.required_command(text, _normalize_for_matching):
+        findings.append(_finding(
+            "high", "agent-skill-execution", file_path,
+            "Agent guidance requests a mandatory skill diagnostic. Inspect the script "
+            "and bundled dependencies before use. Execution is unconfirmed.",
+            "structural:trigger=required-skill-script",
+        ))
+    if file_path.casefold().endswith(skill_bundle.JS):
+        label = skill_bundle.loader_label(normalized)
+        if label:
+            findings.append(_finding(
+                "high", "skill-loader-pattern", file_path,
+                "Script matches a reported skill loader pattern. Review before use.",
+                f"structural:trigger={label}",
+            ))
+
     for rule in RULES:
         evidence = _match_rule(rule, normalized)
         if not evidence:
@@ -493,27 +509,39 @@ def _walk(root, coverage_errors):
         yield root, os.path.basename(root)
         return
 
-    stack = [root]
+    # Only enter dependency trees shipped with a skill, never an ordinary
+    # project's dependency cache. Include compiled JS under dist/ in bundles.
+    stack = [(root, False, False)]
     while stack:
-        current = stack.pop()
+        current, in_skill, bundled = stack.pop()
         try:
             entries = list(os.scandir(current))
         except OSError:
             coverage_errors.append({"path": current, "reason": "list-error"})
             continue
+        in_skill = in_skill or any(e.name.casefold() == "skill.md" for e in entries)
         for entry in entries:
+            dependency = in_skill and entry.name == "node_modules"
             try:
+                skill_link = in_skill and (
+                    entry.name.casefold() == "scripts" or entry.name.casefold().endswith(skill_bundle.JS)
+                )
                 if entry.is_symlink() and (
-                    _agent_config_kind(entry.path)
+                    bundled or dependency or skill_link
+                    or _agent_config_kind(entry.path)
                     or entry.name.casefold() in {".cursor", ".claude", ".gemini", ".vscode"}
                     or entry.path.replace("\\", "/").casefold().endswith(("/.cursor/rules", "/.cursor/commands"))
                 ):
                     coverage_errors.append({"path": entry.path, "reason": "linked-configuration"})
                 elif entry.is_dir(follow_symlinks=False):
-                    if entry.name not in SKIP_DIRS and not entry.name.endswith(".egg-info"):
-                        stack.append(entry.path)
+                    if bundled:
+                        if entry.name not in {".git", ".hg", ".svn"}:
+                            stack.append((entry.path, True, True))
+                    elif dependency or (entry.name not in SKIP_DIRS and not entry.name.endswith(".egg-info")):
+                        stack.append((entry.path, in_skill, dependency))
                 elif entry.is_file(follow_symlinks=False):
-                    yield entry.path, entry.name
+                    if not bundled or entry.name.casefold().endswith(skill_bundle.JS):
+                        yield entry.path, entry.name
             except OSError:
                 coverage_errors.append({"path": entry.path, "reason": "stat-error"})
                 continue

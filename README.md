@@ -10,6 +10,21 @@ at overriding an AI assistant or suppressing analysis.
 It does not remove files, modify content, execute code, contact registries, or
 prove that content is safe.
 
+## Skill bundle checks (unreleased)
+
+Scan the unpacked skill directory or its parent before enabling it. The scanner
+checks recognized agent instructions for required Node or Bun diagnostics in
+a scripts directory. It also checks JavaScript for combinations of loader
+indicators described in the [research notes](docs/sources.md). A match blocks
+review with exit code 2. It does not establish that a script ran.
+
+Within a tree containing a SKILL.md at its root, the scanner also checks JS,
+MJS and CJS files in bundled node_modules directories, including scoped packages
+and compiled output. Ordinary dependency trees remain excluded. Linked helpers
+and files over the scan limit can leave coverage incomplete. The scanner never
+installs packages, executes scripts, unpacks archives or contacts a service.
+Review the source and provenance even when there are no matches.
+
 ## New in 0.1.8
 
 The scanner now distinguishes a request to invoke the reported AI-Hulud
