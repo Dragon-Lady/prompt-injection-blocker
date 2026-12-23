@@ -10,6 +10,11 @@ at overriding an AI assistant or suppressing analysis.
 It does not remove files, modify content, execute code, contact registries, or
 prove that content is safe.
 
+## Release verification in 0.1.10
+
+The publishing workflow now checks the initializer and packaged source against
+Git and separates private scanning from builds. Scanner behavior is unchanged.
+
 ## Skill bundle checks in 0.1.9
 
 Scan the unpacked skill directory or its parent before enabling it. The scanner
