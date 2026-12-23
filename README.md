@@ -10,7 +10,7 @@ at overriding an AI assistant or suppressing analysis.
 It does not remove files, modify content, execute code, contact registries, or
 prove that content is safe.
 
-## Skill bundle checks (unreleased)
+## Skill bundle checks in 0.1.9
 
 Scan the unpacked skill directory or its parent before enabling it. The scanner
 checks recognized agent instructions for required Node or Bun diagnostics in

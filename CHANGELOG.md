@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.9 — 2026-12-22
 
 - Flag mandatory skill diagnostics and matching JavaScript loader patterns.
 - Inspect JavaScript dependencies bundled with skills, including scoped helpers.
